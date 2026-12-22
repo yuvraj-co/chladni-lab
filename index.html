@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chladni Lab — Acoustic Resonance &amp; Cymatics Synthesizer</title>
+    <meta
+      name="description"
+      content="Interactive Chladni plate cymatics visualizer and Web Audio resonance synthesizer. Explore square and circular Bessel standing wave patterns with real-time silica particle physics."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="bench" aria-label="Chladni Lab acoustic workbench">
+      <section class="stage" aria-label="Vibrating plate canvas">
+        <header class="stage-bar">
+          <div class="brand">
+            <h1>Chladni Lab</h1>
+            <span class="subtitle">Acoustic Cymatics Workbench</span>
+          </div>
+          <div class="telemetry" aria-live="polite">
+            <div class="readout">
+              <span class="readout-label">Mode</span>
+              <span id="readout-mode" class="readout-val">(3, 5)</span>
+            </div>
+            <div class="readout">
+              <span class="readout-label">Freq</span>
+              <span class="readout-val"><span id="readout-freq">416.8</span> <small>Hz</small></span>
+            </div>
+            <div class="readout">
+              <span class="readout-label">Pitch</span>
+              <span id="readout-note" class="readout-val accent">G#4</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="canvas-wrap">
+          <canvas
+            id="chladni-canvas"
+            aria-label="Interactive vibrating metal plate with sand particles forming nodal patterns. Click or drag to scatter grains."
+          ></canvas>
+        </div>
+
+        <footer class="stage-footer">
+          <span id="formula-text" class="formula">Z(x, y) = a·cos(nπx)cos(mπy) − b·cos(mπx)cos(nπy)</span>
+          <span class="hint">Click or drag plate to perturb sand &middot; <kbd>Space</kbd> scatter &middot; <kbd>A</kbd> tone</span>
+        </footer>
+      </section>
+
+      <aside class="rack" aria-label="Resonance controls">
+        <div class="rack-section">
+          <div class="section-head">
+            <span class="section-title">Plate Geometry</span>
+          </div>
+          <div class="segmented" role="group" aria-label="Plate shape">
+            <button id="shape-square" type="button" class="seg-btn active" aria-pressed="true">Square</button>
+            <button id="shape-circular" type="button" class="seg-btn" aria-pressed="false">Circular</button>
+          </div>
+        </div>
+
+        <div class="rack-section">
+          <div class="section-head">
+            <span class="section-title">Primary Controls</span>
+            <button id="btn-audio" type="button" class="audio-btn" aria-pressed="false">
+              <span class="audio-dot" aria-hidden="true"></span>
+              <span class="btn-label">Tone Off</span>
+            </button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label id="label-m" for="slider-m">Mode index m</label>
+              <span id="val-m" class="control-val">3</span>
+            </div>
+            <input id="slider-m" type="range" min="1" max="12" step="1" value="3" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label id="label-n" for="slider-n">Mode index n</label>
+              <span id="val-n" class="control-val">5</span>
+            </div>
+            <input id="slider-n" type="range" min="1" max="12" step="1" value="5" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label id="label-mix" for="slider-mix">Superposition mix</label>
+              <span id="val-mix" class="control-val">50%</span>
+            </div>
+            <input id="slider-mix" type="range" min="0" max="1" step="0.01" value="0.5" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label for="slider-drive">Drive amplitude</label>
+              <span id="val-drive" class="control-val">72%</span>
+            </div>
+            <input id="slider-drive" type="range" min="0.1" max="1" step="0.01" value="0.72" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label for="slider-particles">Grain density</label>
+              <span id="val-particles" class="control-val">14k</span>
+            </div>
+            <input id="slider-particles" type="range" min="4000" max="24000" step="1000" value="14000" />
+          </div>
+        </div>
+
+        <div class="rack-section">
+          <div class="section-head">
+            <span class="section-title">Harmonic Presets</span>
+          </div>
+          <div id="preset-grid" class="preset-grid" aria-label="Resonance presets"></div>
+        </div>
+
+        <div class="rack-section">
+          <div class="section-head">
+            <span class="section-title">Grain Material</span>
+          </div>
+          <div id="palette-row" class="palette-row" role="group" aria-label="Sand color"></div>
+        </div>
+
+        <div class="rack-section actions-section">
+          <div class="action-grid">
+            <button id="btn-scatter" type="button" class="action-btn">Scatter</button>
+            <button id="btn-random" type="button" class="action-btn">Randomize</button>
+            <button id="btn-sweep" type="button" class="action-btn" aria-pressed="false">Morph Sweep</button>
+            <button id="btn-overlay" type="button" class="action-btn" aria-pressed="false">Nodal Map</button>
+          </div>
+          <button id="btn-export" type="button" class="export-btn">Export PNG Snapshot</button>
+        </div>
+      </aside>
+    </main>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
